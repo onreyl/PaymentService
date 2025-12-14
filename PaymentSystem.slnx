@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PaymentSystem.Api/PaymentSystem.Api.csproj" />
+  <Project Path="PaymentSystem.Core/PaymentSystem.Core.csproj" />
+  <Project Path="PaymentSystem.Worker/PaymentSystem.Worker.csproj" />
+</Solution>

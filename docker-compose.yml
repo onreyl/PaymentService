@@ -1,0 +1,62 @@
+# version: Docker Compose dosya formatının sürümü. 3.8 yaygın ve stabil bir sürümdür.
+version: '3.8'
+
+# services: Bizim sistemimizde çalışacak "programları" (konteynerleri) listelediğimiz bölüm.
+services:
+
+  # ---------------------------------------------
+  # Servis 1: RabbitMQ (Mesaj Kuyruk Sistemi)
+  # Sistemimizdeki "Postane" veya "Trafik Polisi" görevini görür.
+  # ---------------------------------------------
+  rabbitmq:
+    # image: Hangi hazır paketi kullanacağımızı seçiyoruz.
+    image: rabbitmq:3-management
+
+    # container_name: Konteynerimize verdiğimiz isim.
+    container_name: payment_rabbitmq
+
+    # ports: Dış dünyadan (bizim bilgisayarımızdan) konteynere açılan kapılar.
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    # environment: Konteyner çalışırken içine gönderdiğimiz ayarlar (Değişkenler).
+    # ŞİMDİ GÜVENLİ: Şifreleri .env dosyasından okuyor!
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+
+  # ---------------------------------------------
+  # Servis 2: Redis (Önbellek / Cache)
+  # Sistemimizdeki "Not Defteri". Hızlı erişilmesi gereken veriler buraya.
+  # ---------------------------------------------
+  redis:
+    image: redis:alpine
+    container_name: payment_redis
+    ports:
+      - "6379:6379"
+
+  # ---------------------------------------------
+  # Servis 3: PostgreSQL (Veritabanı)
+  # Sistemimizdeki "Ana Kayıt Defteri". Paralar, işlemler burada saklanır.
+  # ---------------------------------------------
+  postgres:
+    image: postgres:15
+    container_name: payment_db
+
+    # Veritabanı başlangıç ayarları
+    environment:
+      POSTGRES_USER: admin
+      # ŞİMDİ GÜVENLİ: Şifreyi .env dosyasından okuyor!
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: PaymentDb
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+# Docker'ın verileri saklayacağı alanlar
+volumes:
+  postgres_data:
